@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Landing Page</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f5f5f5;
+  color: #222;
+  min-height: 100vh;
+}
+
+header {
+  background: #1a1a2e;
+  color: #fff;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+header h1 { font-size: 2rem; margin-bottom: 0.4rem; }
+header p { opacity: 0.75; font-size: 0.95rem; }
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.card {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  transition: transform 0.2s, box-shadow 0.2s;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.14);
+}
+.card img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  display: block;
+}
+.card-body {
+  padding: 1rem;
+}
+.card-body h3 {
+  font-size: 1rem;
+  margin-bottom: 0.3rem;
+}
+.card-body .url-hint {
+  font-size: 0.8rem;
+  color: #666;
+  word-break: break-all;
+}
+
+.empty {
+  text-align: center;
+  padding: 4rem 1rem;
+  color: #999;
+}
+
+@media (max-width: 600px) {
+  header {
+    padding: 1.5rem 0.8rem;
+  }
+  header h1 { font-size: 1.4rem; }
+  header p { font-size: 0.85rem; }
+
+  .container {
+    padding: 1rem 0.6rem;
+  }
+
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 0.8rem;
+  }
+
+  .card img { height: 140px; }
+  .card-body { padding: 0.6rem; }
+  .card-body h3 { font-size: 0.85rem; }
+  .card-body .url-hint { font-size: 0.7rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="headerTitle">Welcome</h1>
+  <p id="headerSubtitle">Explore the links below</p>
+</header>
+
+<div class="container">
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty">No images yet.</div>
+</div>
+
+<script>
+const STORAGE_KEY = 'landing_data';
+let data = { items: [], headerTitle: 'Welcome', headerSubtitle: 'Explore the links below' };
+
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s || '';
+  return d.innerHTML;
+}
+
+function render() {
+  document.getElementById('headerTitle').textContent = data.headerTitle;
+  document.getElementById('headerSubtitle').textContent = data.headerSubtitle;
+
+  const grid = document.getElementById('grid');
+  const empty = document.getElementById('empty');
+  if (!data.items || data.items.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    grid.innerHTML = data.items.map((item, i) =>
+      `<a class="card" href="${esc(item.link)}" target="_blank" rel="noopener">
+        <img src="${esc(item.image)}" alt="${esc(item.title || 'Image')}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22200%22><rect fill=%22%23ddd%22 width=%22300%22 height=%22200%22/><text x=%22150%22 y=%22105%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2214%22>Image not found</text></svg>'">
+        <div class="card-body">
+          <h3>${esc(item.title || 'Link ' + (i+1))}</h3>
+          <span class="url-hint">${esc(item.link)}</span>
+        </div>
+      </a>`
+    ).join('');
+  }
+}
+
+async function init() {
+  try {
+    const res = await fetch('./data.json');
+    if (res.ok) {
+      const json = await res.json();
+      if (json && (json.items || json.headerTitle)) {
+        data = { ...data, ...json };
+        render();
+        return;
+      }
+    }
+  } catch (e) {
+    console.warn('Could not fetch data.json, falling back to localStorage:', e);
+  }
+
+  // Fallback to localStorage
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try {
+      const local = JSON.parse(raw);
+      data = { ...data, ...local };
+    } catch(e) {}
+  }
+  render();
+}
+
+init();
+</script>
+</body>
+</html>

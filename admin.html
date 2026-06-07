@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f0f0f0;
+  color: #222;
+  min-height: 100vh;
+}
+
+header {
+  background: #1a1a2e;
+  color: #fff;
+  padding: 1rem 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+header h1 { font-size: 1.2rem; }
+header a {
+  color: #ccc;
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+header a:hover { color: #fff; }
+
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+.panel {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  margin-bottom: 1.5rem;
+}
+.panel h2 { font-size: 1.1rem; margin-bottom: 1rem; }
+
+.tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid #eee;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.tabs button {
+  background: none;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #888;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  white-space: nowrap;
+}
+.tabs button.active { color: #1a1a2e; border-bottom-color: #1a1a2e; }
+
+.form-group { margin-bottom: 1rem; }
+.form-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+.form-group input {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.6rem 1.4rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.btn-primary { background: #1a1a2e; color: #fff; }
+.btn-danger { background: #e74c3c; color: #fff; }
+.btn-sm { padding: 0.35rem 0.8rem; font-size: 0.8rem; }
+
+.items-list { }
+.item-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid #eee;
+}
+.item-row img {
+  width: 60px;
+  height: 45px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.item-row .info { flex: 1; min-width: 0; }
+.item-row .info .title { font-size: 0.85rem; font-weight: 600; }
+.item-row .info .url { font-size: 0.75rem; color: #888; word-break: break-all; }
+.item-row button { flex-shrink: 0; }
+
+.error-msg { color: #e74c3c; font-size: 0.85rem; margin-bottom: 0.5rem; display: none; }
+.success-msg { color: #27ae60; font-size: 0.85rem; margin-bottom: 0.5rem; display: none; }
+
+.logout-btn {
+  background: none;
+  border: 1px solid #888;
+  color: #888;
+  padding: 0.35rem 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+.logout-btn:hover { color: #fff; border-color: #fff; }
+
+.login-box {
+  max-width: 360px;
+  margin: 4rem auto;
+  background: #fff;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  text-align: center;
+}
+.login-box h2 { margin-bottom: 1rem; font-size: 1.3rem; }
+.login-box input {
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1rem;
+  margin-bottom: 0.8rem;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .container { padding: 1rem 0.6rem; }
+  .panel { padding: 1rem; border-radius: 10px; }
+  .tabs button { padding: 0.5rem 0.9rem; font-size: 0.82rem; }
+
+  .form-group input { font-size: 16px; padding: 0.7rem; }
+
+  .btn { width: 100%; padding: 0.75rem; font-size: 1rem; text-align: center; }
+  .btn-sm { width: auto; padding: 0.4rem 0.7rem; font-size: 0.75rem; }
+
+  .item-row { flex-wrap: wrap; gap: 0.5rem; }
+  .item-row img { width: 48px; height: 36px; }
+
+  .login-box { margin: 2rem 1rem; padding: 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<header id="adminHeader" style="display:none;">
+  <h1>Admin Panel</h1>
+  <div style="display:flex;align-items:center;gap:1rem;">
+    <a href="./index.html">View Site</a>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Login -->
+  <div id="loginView">
+    <div class="login-box">
+      <h2>Admin Login</h2>
+      <p class="error-msg" id="loginError">Incorrect password</p>
+      <input type="password" id="pwInput" placeholder="Enter password" onkeydown="if(event.key==='Enter')login()">
+      <button class="btn btn-primary" onclick="login()">Login</button>
+    </div>
+  </div>
+
+  <!-- Admin -->
+  <div id="adminView" style="display:none;">
+    <div class="panel">
+      <div class="tabs">
+        <button class="active" onclick="switchTab('add')" id="tabAdd">Add New</button>
+        <button onclick="switchTab('manage')" id="tabManage">Manage</button>
+        <button onclick="switchTab('settings')" id="tabSettings">Settings</button>
+      </div>
+
+      <!-- Add -->
+      <div id="viewAdd">
+        <div class="form-group">
+          <label>Image URL</label>
+          <input type="text" id="imgUrl" placeholder="https://example.com/image.jpg">
+        </div>
+        <div class="form-group">
+          <label>Link URL (where clicking the image goes)</label>
+          <input type="text" id="linkUrl" placeholder="https://example.com">
+        </div>
+        <div class="form-group">
+          <label>Title (optional)</label>
+          <input type="text" id="title" placeholder="My Link">
+        </div>
+        <p class="error-msg" id="addError">Please fill in both Image URL and Link URL</p>
+        <button class="btn btn-primary" onclick="addItem()">Add Image</button>
+      </div>
+
+      <!-- Manage -->
+      <div id="viewManage" style="display:none;">
+        <div class="items-list" id="itemsList"></div>
+      </div>
+
+      <!-- Settings -->
+      <div id="viewSettings" style="display:none;">
+        <div class="form-group">
+          <label>Change Password</label>
+          <input type="password" id="newPassword" placeholder="New password">
+        </div>
+        <div class="form-group">
+          <label>Header Title</label>
+          <input type="text" id="headerTitle" placeholder="Welcome">
+        </div>
+        <div class="form-group">
+          <label>Header Subtitle</label>
+          <input type="text" id="headerSubtitle" placeholder="Explore the links below">
+        </div>
+        <p class="success-msg" id="settingsMsg">Saved!</p>
+        <button class="btn btn-primary" onclick="saveSettings()" style="margin-bottom: 1.5rem;">Save Settings</button>
+
+        <div style="margin-top: 1.5rem; border-top: 1px solid #eee; padding-top: 1.5rem;">
+          <h3 style="font-size: 1rem; margin-bottom: 0.5rem; font-weight: 600;">Deploy to Netlify (Export / Import)</h3>
+          <p style="font-size: 0.8rem; color: #666; margin-bottom: 1rem; line-height: 1.4;">
+            To apply your changes to the live website, download the configuration file below and commit/replace the <code>data.json</code> file in your GitHub repository.
+          </p>
+          <div class="form-group">
+            <button class="btn btn-primary" onclick="downloadConfig()" style="background: #27ae60; width: auto; display: inline-block;">Download data.json</button>
+          </div>
+          <div class="form-group" style="margin-top: 1.2rem;">
+            <label style="font-size: 0.85rem; font-weight: 600;">Import existing data.json</label>
+            <input type="file" id="importFile" accept=".json" onchange="importConfig(event)" style="border: none; padding: 0.3rem 0; width: 100%;">
+            <p class="success-msg" id="importMsg" style="margin-top: 0.5rem;">Imported successfully!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_PASSWORD = 'admin';
+const STORAGE_KEY = 'landing_data';
+const SESSION_KEY = 'admin_logged_in';
+
+let data = { items: [], password: DEFAULT_PASSWORD, headerTitle: 'Welcome', headerSubtitle: 'Explore the links below' };
+
+async function loadData() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try { data = JSON.parse(raw); } catch(e) {}
+  }
+  if (!data.items) data.items = [];
+  if (!data.password) data.password = DEFAULT_PASSWORD;
+  if (!data.headerTitle) data.headerTitle = 'Welcome';
+  if (!data.headerSubtitle) data.headerSubtitle = 'Explore the links below';
+
+  // Merge with configuration from the server if it exists
+  try {
+    const res = await fetch('./data.json');
+    if (res.ok) {
+      const json = await res.json();
+      if (json) {
+        if (json.items) data.items = json.items;
+        if (json.headerTitle) data.headerTitle = json.headerTitle;
+        if (json.headerSubtitle) data.headerSubtitle = json.headerSubtitle;
+        saveData();
+      }
+    }
+  } catch (e) {
+    console.warn('Could not fetch data.json from server:', e);
+  }
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// Auth
+function login() {
+  const pw = document.getElementById('pwInput').value;
+  if (pw === data.password) {
+    sessionStorage.setItem(SESSION_KEY, '1');
+    showAdmin();
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem(SESSION_KEY);
+  document.getElementById('loginView').style.display = 'block';
+  document.getElementById('adminView').style.display = 'none';
+  document.getElementById('adminHeader').style.display = 'none';
+  document.getElementById('pwInput').value = '';
+  document.getElementById('loginError').style.display = 'none';
+}
+
+function showAdmin() {
+  document.getElementById('loginView').style.display = 'none';
+  document.getElementById('adminView').style.display = 'block';
+  document.getElementById('adminHeader').style.display = 'flex';
+  document.getElementById('pwInput').value = '';
+  document.getElementById('loginError').style.display = 'none';
+  switchTab('add');
+}
+
+// Tabs
+function switchTab(tab) {
+  document.querySelectorAll('#viewAdd, #viewManage, #viewSettings').forEach(function(el) { el.style.display = 'none'; });
+  document.querySelectorAll('#tabAdd, #tabManage, #tabSettings').forEach(function(el) { el.classList.remove('active'); });
+  if (tab === 'add') {
+    document.getElementById('viewAdd').style.display = 'block';
+    document.getElementById('tabAdd').classList.add('active');
+  } else if (tab === 'manage') {
+    document.getElementById('viewManage').style.display = 'block';
+    document.getElementById('tabManage').classList.add('active');
+    renderManageList();
+  } else {
+    document.getElementById('viewSettings').style.display = 'block';
+    document.getElementById('tabSettings').classList.add('active');
+    document.getElementById('headerTitle').value = data.headerTitle;
+    document.getElementById('headerSubtitle').value = data.headerSubtitle;
+    document.getElementById('newPassword').value = '';
+    document.getElementById('settingsMsg').style.display = 'none';
+  }
+}
+
+function addItem() {
+  var image = document.getElementById('imgUrl').value.trim();
+  var link = document.getElementById('linkUrl').value.trim();
+  var title = document.getElementById('title').value.trim();
+  var err = document.getElementById('addError');
+
+  if (!image || !link) {
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+  data.items.push({ image: image, link: link, title: title });
+  saveData();
+  document.getElementById('imgUrl').value = '';
+  document.getElementById('linkUrl').value = '';
+  document.getElementById('title').value = '';
+}
+
+function renderManageList() {
+  var list = document.getElementById('itemsList');
+  if (data.items.length === 0) {
+    list.innerHTML = '<p style="color:#999;text-align:center;padding:1rem;">No items yet.</p>';
+    return;
+  }
+  list.innerHTML = data.items.map(function(item, i) {
+    return '<div class="item-row">' +
+      '<img src="' + esc(item.image) + '" alt="" onerror="this.style.display=\'none\'">' +
+      '<div class="info">' +
+        '<div class="title">' + esc(item.title || 'Item ' + (i+1)) + '</div>' +
+        '<div class="url">' + esc(item.link) + '</div>' +
+      '</div>' +
+      '<button class="btn btn-danger btn-sm" onclick="deleteItem(' + i + ')">Delete</button>' +
+    '</div>';
+  }).join('');
+}
+
+function deleteItem(index) {
+  data.items.splice(index, 1);
+  saveData();
+  renderManageList();
+}
+
+function saveSettings() {
+  var newPw = document.getElementById('newPassword').value.trim();
+  if (newPw) data.password = newPw;
+  data.headerTitle = document.getElementById('headerTitle').value.trim() || 'Welcome';
+  data.headerSubtitle = document.getElementById('headerSubtitle').value.trim() || 'Explore the links below';
+  saveData();
+  document.getElementById('newPassword').value = '';
+  var msg = document.getElementById('settingsMsg');
+  msg.style.display = 'block';
+}
+
+function downloadConfig() {
+  const exportData = {
+    headerTitle: data.headerTitle || 'Welcome',
+    headerSubtitle: data.headerSubtitle || 'Explore the links below',
+    items: data.items || []
+  };
+  
+  const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'data.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function importConfig(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (imported) {
+        if (imported.headerTitle) data.headerTitle = imported.headerTitle;
+        if (imported.headerSubtitle) data.headerSubtitle = imported.headerSubtitle;
+        if (imported.items) data.items = imported.items;
+        saveData();
+        
+        document.getElementById('headerTitle').value = data.headerTitle;
+        document.getElementById('headerSubtitle').value = data.headerSubtitle;
+        
+        const importMsg = document.getElementById('importMsg');
+        importMsg.style.display = 'block';
+        setTimeout(function() { importMsg.style.display = 'none'; }, 3000);
+        
+        renderManageList();
+      }
+    } catch (err) {
+      alert('Invalid JSON file format.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// Init
+loadData().then(function() {
+  if (sessionStorage.getItem(SESSION_KEY) === '1') {
+    showAdmin();
+  }
+});
+</script>
+</body>
+</html>
